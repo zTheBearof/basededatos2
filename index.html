@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Base de datos</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+
+    <h1>Base de Datos Fotos</h1>
+
+    <div class="card">
+      <div class="accordion">
+        <button class="accordion-header">Subir archivo</button>
+        <div class="accordion-body">
+          <form id="formSubida" enctype="multipart/form-data">
+            <input type="text" name="nombre" placeholder="Nombre del archivo" required>
+            <select name="tipo" required>
+              <option value="foto">Foto</option>
+              <option value="video">Video</option>
+            </select>
+            <input type="file" name="archivo" required>
+            <button type="submit" class="btn-submit">Subir</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="accordion">
+        <button class="accordion-header">Buscar archivo</button>
+        <div class="accordion-body">
+          <div class="search-wrapper">
+            <input type="text" id="busqueda" placeholder="Escribe de la foto">
+            <button id="btnBuscar">🔍</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="resultados"></div>
+  </div>
+
+  <div id="modal" class="modal">
+    <span id="cerrarModal">&times;</span>
+    <img id="modalImg" src="">
+  </div>
+  <button id="toggleDarkMode">🌙 Modo Oscuro</button>
+
+  <script>
+    const accHeaders = document.querySelectorAll(".accordion-header");
+    accHeaders.forEach(header => {
+      header.addEventListener("click", () => {
+        header.classList.toggle("active");
+        const body = header.nextElementSibling;
+        body.style.display = body.style.display === "block" ? "none" : "block";
+      });
+    });
+
+
+  const form = document.getElementById("formSubida");
+    const resultados = document.getElementById("resultados");
+    const busquedaInput = document.getElementById("busqueda");
+    const btnBuscar = document.getElementById("btnBuscar");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const formData = new FormData(form);
+      await fetch("/upload", { method: "POST", body: formData });
+      alert("Archivo subido con éxito");
+      form.reset();
+      resultados.innerHTML = "";
+    });
+
+    async function buscar() {
+      const nombre = busquedaInput.value.trim();
+      if (!nombre) {
+        resultados.innerHTML = "";
+        return;
+      }
+      const res = await fetch(`/buscar?nombre=${nombre}`);
+      const datos = await res.json();
+      resultados.innerHTML = "";
+      datos.forEach(item => {
+        if (item.tipo === "foto") {
+          const img = document.createElement("img");
+          img.src = item.ruta;
+          img.alt = item.nombre;
+          img.classList.add("clickable");
+          resultados.appendChild(img);
+
+          img.addEventListener("click", () => {
+            modal.style.display = "block";
+            modalImg.src = item.ruta;
+          });
+
+        } else {
+          const video = document.createElement("video");
+          video.src = item.ruta;
+          video.controls = true;
+          resultados.appendChild(video);
+        }
+      });
+    }
+
+    btnBuscar.addEventListener("click", buscar);
+
+    busquedaInput.addEventListener("keypress", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        buscar();
+      }
+    });
+
+    busquedaInput.addEventListener("input", () => {
+      if (busquedaInput.value.trim() === "") resultados.innerHTML = "";
+    });
+
+    const modal = document.getElementById("modal");
+    const modalImg = document.getElementById("modalImg");
+    const cerrarModal = document.getElementById("cerrarModal");
+
+    cerrarModal.onclick = () => { modal.style.display = "none"; };
+    modal.onclick = (e) => { if (e.target === modal) modal.style.display = "none"; };
+
+    const toggleBtn = document.getElementById("toggleDarkMode");
+    toggleBtn.addEventListener("click", () => {
+      document.body.classList.toggle("dark-mode");
+      if(document.body.classList.contains("dark-mode")){
+        toggleBtn.textContent = "☀️ Modo Claro";
+      } else {
+        toggleBtn.textContent = "🌙 Modo Oscuro";
+      }
+    });
+  </script>
+</body>
+</html>

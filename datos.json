@@ -1,0 +1,17 @@
+[
+  {
+    "nombre": "seat",
+    "tipo": "foto",
+    "ruta": "fotos/1757769418537.jpg"
+  },
+  {
+    "nombre": "bmw",
+    "tipo": "foto",
+    "ruta": "fotos/1757769453887.jpg"
+  },
+  {
+    "nombre": "bmwvideo",
+    "tipo": "video",
+    "ruta": "fotos/1757769525064.mp4"
+  }
+]
